@@ -201,3 +201,11 @@ curl http://localhost:8000/health
 - [ ] ConfigMap with per-environment settings
 - [ ] Shorter resource names (now `hello-server-dev-hello-server`)
 - [ ] `dev` branch + Pull Requests for manual changes
+
+---
+
+## Known gaps
+
+- The first commits (chart, values, ApplicationSet, README) were pushed straight to `main`, before I set up branches. From now on every change goes `feature/*` → `dev` → Pull Request → `main`. This section was added that way.
+- Jenkins does not update the image tag yet. For now I change `environments/dev/values.yaml` by hand. The Jenkins pipeline is the next step.
+- No Ingress yet. I reach the app with `kubectl port-forward`.
