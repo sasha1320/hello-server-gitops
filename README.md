@@ -188,8 +188,8 @@ kubectl get applications -n argocd
 kubectl get deploy,pods,svc -n hello-dev
 kubectl get deploy hello-server-dev-hello-server -n hello-dev \
   -o jsonpath='{.spec.template.spec.containers[0].image}{"\n"}'
-kubectl port-forward svc/hello-server-dev-hello-server -n hello-dev 8000:8000
-curl http://localhost:8000/health
+kubectl port-forward svc/hello-server-dev-hello-server -n hello-dev 5001:5001
+curl http://localhost:5001/health
 ```
 
 ---

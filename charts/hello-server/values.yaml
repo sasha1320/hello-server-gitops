@@ -5,11 +5,11 @@ image:
   tag: "1"
   pullPolicy: IfNotPresent
 
-containerPort: 8000
+containerPort: 5001
 
 service:
   type: ClusterIP
-  port: 8000
+  port: 5001
 
 resources:
   requests:
