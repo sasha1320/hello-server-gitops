@@ -200,7 +200,7 @@ curl http://localhost:8000/health
 - [ ] Ingress, so each environment gets its own host instead of port-forward
 - [ ] ConfigMap with per-environment settings
 - [ ] Shorter resource names (now `hello-server-dev-hello-server`)
-- [ ] `dev` branch + Pull Requests for manual changes
+- [x] `dev` branch + Pull Requests for manual changes
 
 ---
 
