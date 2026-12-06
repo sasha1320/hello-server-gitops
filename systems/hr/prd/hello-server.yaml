@@ -1,0 +1,119 @@
+---
+# Source: hello-server/templates/configmap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hello-server-config
+  labels:
+    app.kubernetes.io/name: hello-server
+    app.kubernetes.io/instance: hello-server
+    app.kubernetes.io/version: "init"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: hello-server-0.2.0
+data:
+  PORT: "5001"
+  APP_ENV: "prd"
+---
+# Source: hello-server/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: hello-server
+  labels:
+    app.kubernetes.io/name: hello-server
+    app.kubernetes.io/instance: hello-server
+    app.kubernetes.io/version: "init"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: hello-server-0.2.0
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: hello-server
+    app.kubernetes.io/instance: hello-server
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# Source: hello-server/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hello-server
+  labels:
+    app.kubernetes.io/name: hello-server
+    app.kubernetes.io/instance: hello-server
+    app.kubernetes.io/version: "init"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: hello-server-0.2.0
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hello-server
+      app.kubernetes.io/instance: hello-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hello-server
+        app.kubernetes.io/instance: hello-server
+      annotations:
+        # restart the pods when the ConfigMap changes
+        checksum/config: 8523da5fff0d142a843854bb50e4c7f23d7c30c2a7def02b4276f6dd0c25e613
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: hello-server
+          image: "per13/hello-server:init"
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: hello-server-config
+          ports:
+            - name: http
+              containerPort: 5001
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 500m
+              memory: 256Mi
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+# Source: hello-server/templates/ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: hello-server
+  labels:
+    app.kubernetes.io/name: hello-server
+    app.kubernetes.io/instance: hello-server
+    app.kubernetes.io/version: "init"
+    app.kubernetes.io/managed-by: Helm
+    helm.sh/chart: hello-server-0.2.0
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: hello.local
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: hello-server
+                port:
+                  name: http
