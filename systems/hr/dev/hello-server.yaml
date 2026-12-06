@@ -7,7 +7,7 @@ metadata:
   labels:
     app.kubernetes.io/name: hello-server
     app.kubernetes.io/instance: hello-server
-    app.kubernetes.io/version: "init"
+    app.kubernetes.io/version: "6"
     app.kubernetes.io/managed-by: Helm
     helm.sh/chart: hello-server-0.2.0
 data:
@@ -22,7 +22,7 @@ metadata:
   labels:
     app.kubernetes.io/name: hello-server
     app.kubernetes.io/instance: hello-server
-    app.kubernetes.io/version: "init"
+    app.kubernetes.io/version: "6"
     app.kubernetes.io/managed-by: Helm
     helm.sh/chart: hello-server-0.2.0
 spec:
@@ -43,7 +43,7 @@ metadata:
   labels:
     app.kubernetes.io/name: hello-server
     app.kubernetes.io/instance: hello-server
-    app.kubernetes.io/version: "init"
+    app.kubernetes.io/version: "6"
     app.kubernetes.io/managed-by: Helm
     helm.sh/chart: hello-server-0.2.0
 spec:
@@ -59,14 +59,14 @@ spec:
         app.kubernetes.io/instance: hello-server
       annotations:
         # restart the pods when the ConfigMap changes
-        checksum/config: 3113e60f5c33389b07ee8724e5c12b4670e8123996158f7710fe93f865b5822a
+        checksum/config: 418764054ffd34c87c7d86933807cceefcbcce6bc9223ee9f3e260a3f66de7a8
     spec:
       securityContext:
         runAsNonRoot: true
         runAsUser: 10001
       containers:
         - name: hello-server
-          image: "per13/hello-server:init"
+          image: "per13/hello-server:6"
           imagePullPolicy: IfNotPresent
           envFrom:
             - configMapRef:
@@ -102,7 +102,7 @@ metadata:
   labels:
     app.kubernetes.io/name: hello-server
     app.kubernetes.io/instance: hello-server
-    app.kubernetes.io/version: "init"
+    app.kubernetes.io/version: "6"
     app.kubernetes.io/managed-by: Helm
     helm.sh/chart: hello-server-0.2.0
 spec:
