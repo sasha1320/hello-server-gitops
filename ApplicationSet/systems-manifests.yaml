@@ -1,0 +1,41 @@
+# One ApplicationSet for all apps in this repo.
+# Git files generator: every file systems/<department>/<env>/<app>.yaml becomes one Argo CD Application.
+#   systems/hr/dev/hello-server.yaml  ->  Application "hr-dev-hello-server" in namespace "hr-dev"
+# The files are plain manifests (output of `helm template` from the app repo), so what is in Git
+# is exactly what runs in the cluster.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: systems-manifests
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/sasha1320/hello-server-gitops.git
+        revision: main
+        files:
+          - path: "systems/*/*/*.yaml"
+  template:
+    metadata:
+      # segments: [0]=systems [1]=department [2]=env
+      name: '{{index .path.segments 1}}-{{index .path.segments 2}}-{{.path.filename | trimSuffix ".yaml" | lower}}'
+    spec:
+      project: default
+      source:
+        repoURL: https://github.com/sasha1320/hello-server-gitops.git
+        targetRevision: main
+        path: '{{.path.path}}'
+        directory:
+          include: '{{.path.filename}}'   # deploy only this app's file
+      destination:
+        server: https://kubernetes.default.svc
+        # one cluster for all environments, so the namespace is <department>-<env>
+        namespace: '{{index .path.segments 1}}-{{index .path.segments 2}}'
+      syncPolicy:
+        automated:
+          prune: true
+          selfHeal: true
+        syncOptions:
+          - CreateNamespace=true
